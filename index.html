@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXCHANGE — Crypto to IDR</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--line:#263550;--text:#eef3ff;--muted:#91a0bb;--blue:#6d8cff;--green:#32d49a;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+header{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,20px);position:sticky;top:0;background:#0b1020ed;backdrop-filter:blur(12px);z-index:2}
+.logo{font-weight:800;letter-spacing:1.5px;font-size:20px}.logo span{color:var(--blue)}.demo{font-size:12px;color:#ffd68a;background:#3b2d16;padding:6px 10px;border-radius:20px}
+main{max-width:1120px;margin:32px auto;padding:0 20px}.welcome{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:24px}.welcome h1{font-size:28px;margin:0 0 5px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.label{font-size:13px;color:var(--muted)}.amount{font-size:27px;font-weight:750;margin:8px 0}.sub{font-size:12px;color:var(--muted)}.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:18px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab,button{border:0;border-radius:10px;padding:10px 14px;font-weight:650;cursor:pointer}.tab{background:var(--panel2);color:var(--muted)}.tab.active,button.primary{background:var(--blue);color:white}.tabcontent{display:none}.tabcontent.active{display:block}.field{margin:14px 0}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}.field input,.field select{width:100%;background:#0d1527;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font-size:15px;outline:none}.field input:focus,.field select:focus{border-color:var(--blue)}button{background:var(--panel2);color:var(--text)}button.primary{width:100%;margin-top:8px}button:hover,.tab:hover{filter:brightness(1.12)}.ratebox{background:var(--panel2);padding:14px;border-radius:12px;margin:14px 0}.ratebox strong{font-size:19px}.notice{font-size:12px;color:#ffd68a;background:#352b1a;padding:12px;border-radius:10px;margin-top:15px}.history{margin-top:18px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:500px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:550}.positive{color:var(--green)}.negative{color:var(--red)}.adminrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.empty{text-align:center;color:var(--muted);padding:25px}.footer{text-align:center;color:var(--muted);font-size:12px;padding:30px 15px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.welcome{align-items:start;flex-direction:column}.amount{font-size:24px}}
+</style>
+</head>
+<body>
+<header><div class="logo">NEX<span>CHANGE</span></div><div class="demo">● MODE DEMO</div></header>
+<main>
+ <section class="welcome"><div><div class="muted">PLATFORM PERTUKARAN ASET DIGITAL</div><h1>Dashboard</h1><div class="muted">Kelola saldo token dan Rupiah dalam satu tempat.</div></div><div class="sub" id="today"></div></section>
+ <section class="grid">
+  <div class="card"><div class="label">Saldo token</div><div class="amount" id="tokenBalance">0.000000</div><div class="sub" id="tokenName">TOKEN</div></div>
+  <div class="card"><div class="label">Saldo Rupiah</div><div class="amount" id="idrBalance">Rp0</div><div class="sub">Saldo IDR simulasi</div></div>
+  <div class="card"><div class="label">Estimasi nilai token</div><div class="amount" id="tokenValue">Rp0</div><div class="sub">Berdasarkan kurs demo saat ini</div></div>
+ </section>
+ <section class="layout">
+  <div class="card">
+   <div class="tabs">
+    <button class="tab active" data-tab="exchange">Exchange</button><button class="tab" data-tab="deposit">Deposit</button><button class="tab" data-tab="withdraw">Withdraw</button>
+   </div>
+   <div class="tabcontent active" id="exchange">
+    <h3>Konversi token ke IDR</h3><div class="field"><label>Jumlah token</label><input id="exchangeAmount" type="number" min="0" step="any" placeholder="Contoh: 10"></div>
+    <div class="ratebox"><div class="sub">Estimasi yang diterima</div><strong id="receiveEstimate">Rp0</strong><div class="sub" id="feeEstimate">Fee 0%</div></div>
+    <button class="primary" id="exchangeBtn">Konversi sekarang</button>
+   </div>
+   <div class="tabcontent" id="deposit">
+    <h3>Deposit token (simulasi)</h3><div class="field"><label>Jumlah token yang ingin ditambahkan</label><input id="depositAmount" type="number" min="0" step="any" placeholder="Jumlah token"></div>
+    <button class="primary" id="depositBtn">Tambahkan saldo demo</button>
+    <div class="notice">Deposit ini hanya mengubah saldo simulasi. Tidak ada transaksi blockchain atau token sungguhan.</div>
+   </div>
+   <div class="tabcontent" id="withdraw">
+    <h3>Penarikan IDR (simulasi)</h3><div class="field"><label>Jumlah penarikan (IDR)</label><input id="withdrawAmount" type="number" min="0" step="1" placeholder="Contoh: 100000"></div>
+    <div class="field"><label>Nama bank / rekening (catatan demo)</label><input id="withdrawAccount" placeholder="Contoh: Bank Demo • 123456789"></div>
+    <button class="primary" id="withdrawBtn">Ajukan penarikan demo</button>
+    <div class="notice">Tidak ada uang yang dikirim ke bank. Permintaan hanya dicatat di riwayat demo.</div>
+   </div>
+  </div>
+  <div class="card">
+   <h3>Informasi pasar</h3><div class="label">Kurs konversi saat ini</div><div class="amount" id="rateDisplay">Rp10.000</div><div class="sub" id="rateCaption">1 TOKEN = Rp10.000</div>
+   <div class="ratebox"><div class="label">Biaya exchange</div><strong id="feeDisplay">1%</strong><div class="sub">Dipotong dari nilai konversi</div></div>
+   <div class="notice">Kurs dan biaya di halaman ini adalah nilai contoh yang dapat diubah melalui panel pengaturan.</div>
+  </div>
+ </section>
+ <section class="card history">
+  <h3>Riwayat transaksi</h3><div class="tablewrap"><table><thead><tr><th>Waktu</th><th>Jenis</th><th>Detail</th><th>Status</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+ </section>
+ <section class="card history">
+  <h3>Pengaturan admin demo</h3><div class="sub">Atur identitas token, kurs, dan biaya. Perubahan tersimpan di browser ini.</div>
+  <div class="adminrow">
+   <div class="field"><label>Nama token</label><input id="adminToken" maxlength="24" value="Demo Token"></div>
+   <div class="field"><label>Simbol token</label><input id="adminSymbol" maxlength="10" value="TOKEN"></div>
+   <div class="field"><label>Kurs 1 token (IDR)</label><input id="adminRate" type="number" min="1" value="10000"></div>
+   <div class="field"><label>Biaya exchange (%)</label><input id="adminFee" type="number" min="0" max="20" step="0.1" value="1"></div>
+  </div><button class="primary" id="saveSettings">Simpan pengaturan demo</button>
+  <button id="resetDemo" style="width:100%;margin-top:10px">Reset seluruh data demo</button>
+ </section>
+ <div class="notice"><b>Peringatan:</b> Ini adalah prototipe frontend. Saldo disimpan di localStorage browser dan dapat dimanipulasi pengguna. Jangan gunakan untuk menerima deposit kripto, menyimpan dana, atau memproses penarikan sungguhan.</div>
+</main>
+<div class="footer">NEXCHANGE DEMO • Bukan layanan keuangan atau exchange sungguhan</div>
+<script>
+const defaults={tokenName:"Demo Token",symbol:"TOKEN",rate:10000,fee:1,token:25,idr:250000,history:[]};
+let state;
+try{state=JSON.parse(localStorage.getItem("nexchange_demo"))||structuredClone(defaults)}catch(e){state={...defaults}}
+function save(){localStorage.setItem("nexchange_demo",JSON.stringify(state));render()}
+function rupiah(n){return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n||0)}
+function fmt(n){return new Intl.NumberFormat("id-ID",{maximumFractionDigits:6}).format(n||0)}
+function addHistory(type,detail,status="Berhasil (demo)"){state.history.unshift({time:new Date().toLocaleString("id-ID"),type,detail,status});state.history=state.history.slice(0,50)}
+function render(){
+ document.getElementById("tokenBalance").textContent=fmt(state.token)+" "+state.symbol;
+ document.getElementById("tokenName").textContent=state.tokenName+" ("+state.symbol+")";
+ document.getElementById("idrBalance").textContent=rupiah(state.idr);
+ document.getElementById("tokenValue").textContent=rupiah(state.token*state.rate);
+ document.getElementById("rateDisplay").textContent=rupiah(state.rate);
+ document.getElementById("rateCaption").textContent="1 "+state.symbol+" = "+rupiah(state.rate);
+ document.getElementById("feeDisplay").textContent=state.fee+"%";
+ document.getElementById("adminToken").value=state.tokenName;
+ document.getElementById("adminSymbol").value=state.symbol;
+ document.getElementById("adminRate").value=state.rate;
+ document.getElementById("adminFee").value=state.fee;
+ const body=document.getElementById("historyBody");
+ body.innerHTML=state.history.length?state.history.map(x=>`<tr><td>${x.time}</td><td>${x.type}</td><td>${x.detail}</td><td class="positive">${x.status}</td></tr>`).join(""):'<tr><td colspan="4" class="empty">Belum ada transaksi.</td></tr>';
+ updateEstimate();
+}
+function updateEstimate(){
+ const n=Number(document.getElementById("exchangeAmount").value)||0;
+ const gross=n*state.rate,fee=gross*state.fee/100;
+ document.getElementById("receiveEstimate").textContent=rupiah(Math.max(0,gross-fee));
+ document.getElementById("feeEstimate").textContent="Fee "+state.fee+"% ("+rupiah(fee)+")";
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".tabcontent").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active")}));
+document.getElementById("exchangeAmount").addEventListener("input",updateEstimate);
+document.getElementById("depositBtn").onclick=()=>{let n=Number(document.getElementById("depositAmount").value);if(!Number.isFinite(n)||n<=0)return alert("Masukkan jumlah token yang valid.");state.token+=n;addHistory("Deposit",fmt(n)+" "+state.symbol+" ditambahkan");document.getElementById("depositAmount").value="";save();alert("Deposit demo berhasil.")};
+document.getElementById("exchangeBtn").onclick=()=>{let n=Number(document.getElementById("exchangeAmount").value);if(!Number.isFinite(n)||n<=0)return alert("Masukkan jumlah token yang valid.");if(n>state.token)return alert("Saldo token tidak mencukupi.");let gross=n*state.rate,fee=gross*state.fee/100,net=gross-fee;state.token-=n;state.idr+=net;addHistory("Exchange",fmt(n)+" "+state.symbol+" → "+rupiah(net)+" (fee "+rupiah(fee)+")");document.getElementById("exchangeAmount").value="";save();alert("Konversi demo berhasil.")};
+document.getElementById("withdrawBtn").onclick=()=>{let n=Number(document.getElementById("withdrawAmount").value),acc=document.getElementById("withdrawAccount").value.trim();if(!Number.isFinite(n)||n<=0||!acc)return alert("Isi jumlah dan catatan rekening demo.");if(n>state.idr)return alert("Saldo IDR tidak mencukupi.");state.idr-=n;addHistory("Withdraw",rupiah(n)+" ke "+acc,"Dicatat (demo)");document.getElementById("withdrawAmount").value="";document.getElementById("withdrawAccount").value="";save();alert("Permintaan penarikan demo dicatat.")};
+document.getElementById("saveSettings").onclick=()=>{let name=document.getElementById("adminToken").value.trim(),sym=document.getElementById("adminSymbol").value.trim().toUpperCase(),rate=Number(document.getElementById("adminRate").value),fee=Number(document.getElementById("adminFee").value);if(!name||!sym||!Number.isFinite(rate)||rate<=0||!Number.isFinite(fee)||fee<0||fee>20)return alert("Periksa pengaturan. Kurs harus positif dan fee 0–20%.");state.tokenName=name;state.symbol=sym;state.rate=rate;state.fee=fee;addHistory("Pengaturan","Kurs/identitas token/fee diperbarui");save();alert("Pengaturan demo disimpan.")};
+document.getElementById("resetDemo").onclick=()=>{if(confirm("Hapus seluruh saldo dan riwayat demo?")){state={...defaults,history:[]};save()}};
+document.getElementById("today").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+render();
+</script>
+</body></html>
